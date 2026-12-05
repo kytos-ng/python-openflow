@@ -10,7 +10,7 @@ from enum import IntEnum
 from pyof.foundation.base import GenericStruct
 from pyof.foundation.basic_types import (
     FixedTypeList, Pad, UBInt8, UBInt16, UBInt32, UBInt64)
-from pyof.foundation.exceptions import PackException
+from pyof.foundation.exceptions import PackException, UnpackException
 from pyof.v0x04.common.action import ListOfActions
 from pyof.v0x04.controller2switch.meter_mod import Meter
 
@@ -111,7 +111,11 @@ class Instruction(GenericStruct):
         """
         instruction_type = UBInt16(enum_ref=InstructionType)
         instruction_type.unpack(buff, offset)
-        self.__class__ = InstructionType(instruction_type.value).find_class()
+        cls = InstructionType(instruction_type.value).find_class()
+        if cls is None:
+            raise UnpackException(
+                f"Unsupported instruction type: {instruction_type.value!r}")
+        self.__class__ = cls
 
         length = UBInt16()
         length.unpack(buff, offset=offset+2)
