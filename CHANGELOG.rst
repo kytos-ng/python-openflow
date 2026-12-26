@@ -6,6 +6,10 @@ All notable changes to the `python-openflow` project are documented in this file
 [UNRELEASED] - Under development
 ********************************
 
+Fixed
+=====
+- Unpacking an instruction of type ``OFPIT_EXPERIMENTER`` now raises ``UnpackException`` instead of an unhandled ``TypeError``, since experimenter instructions aren't supported
+
 [2025.2.0] - 2026-02-02
 ***********************
 
