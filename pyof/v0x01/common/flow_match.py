@@ -144,8 +144,7 @@ class Match(GenericStruct):
     def unpack(self, buff, offset=0):
         """Unpack *buff* into this object.
 
-        Do nothing, since the _length is already defined and it is just a Pad.
-        Keep buff and offset just for compability with other unpack methods.
+        Restore the IP prefix lengths from the wildcard counts on the wire.
 
         Args:
             buff (bytes): Binary buffer.
@@ -159,6 +158,14 @@ class Match(GenericStruct):
         self.wildcards = UBInt32(value=FlowWildCards.OFPFW_ALL,
                                  enum_ref=FlowWildCards)
         self.wildcards.unpack(buff, offset)
+
+        # OpenFlow 1.0 treats counts of 32 or more as a full wildcard.
+        src_bits = ((self.wildcards & FlowWildCards.OFPFW_NW_SRC_MASK)
+                    >> FlowWildCards.OFPFW_NW_SRC_SHIFT)
+        dst_bits = ((self.wildcards & FlowWildCards.OFPFW_NW_DST_MASK)
+                    >> FlowWildCards.OFPFW_NW_DST_SHIFT)
+        self.nw_src.netmask = max(0, self.nw_src.max_prefix - src_bits)
+        self.nw_dst.netmask = max(0, self.nw_dst.max_prefix - dst_bits)
 
     def fill_wildcards(self, field=None, value=0):
         """Update wildcards attribute.

@@ -8,6 +8,7 @@ All notable changes to the `python-openflow` project are documented in this file
 
 Fixed
 =====
+- Restore the source and destination IP prefix lengths when unpacking OpenFlow 1.0 matches.
 - Unpacking an instruction of type ``OFPIT_EXPERIMENTER`` now raises ``UnpackException`` instead of an unhandled ``TypeError``, since experimenter instructions aren't supported
 
 [2025.2.0] - 2026-02-02

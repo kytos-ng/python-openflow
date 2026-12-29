@@ -39,7 +39,19 @@ class TestMatch:
         """[Common/FlowMatch] - packing."""
         pass
 
-    @pytest.mark.skip('Not yet implemented')
-    def test_unpack(self):
-        """[Common/FlowMatch] - unpacking."""
-        pass
+    @pytest.mark.parametrize('src_bits,dst_bits,src_prefix,dst_prefix', [
+        (0, 0, 32, 32),
+        (8, 19, 24, 13),
+        (32, 63, 0, 0),
+        (41, 1, 0, 31),
+    ])
+    def test_unpack(self, src_bits, dst_bits, src_prefix, dst_prefix):
+        """Decode each wildcard count without changing the wire encoding."""
+        wildcards = (src_bits << 8) | (dst_bits << 14)
+        packed = wildcards.to_bytes(4, 'big') + self.message.pack()[4:]
+        unpacked = flow_match.Match()
+        unpacked.unpack(b'prefix' + packed, offset=6)
+
+        assert unpacked.nw_src.netmask == src_prefix
+        assert unpacked.nw_dst.netmask == dst_prefix
+        assert unpacked.pack() == packed
